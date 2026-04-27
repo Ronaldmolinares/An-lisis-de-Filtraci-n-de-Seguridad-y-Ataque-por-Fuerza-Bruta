@@ -11,18 +11,38 @@ then
     exit
 fi
 
+intentos=0
+inicio=$(date +%s)
+
 for i in $space2
 do
 for j in $space2
 do
 for k in $space2
 do
-    variable=$(mkpasswd -m des -S "$1" "$i$j$k")
+for l in $space2
+do
+    ((intentos++))
+    # variable=$(mkpasswd -m des -S "$1" "$i$j$k")
+    variable=$(openssl passwd -crypt -salt "$1" "$i$j$k$l")
+    echo "$i$j$k$l -> $variable"
     if [ "$variable" = "$2" ]
     then
-        echo "Password found: " $i$j$k
+        fin=$(date +%s)
+        tiempo=$((fin - inicio))
+        echo "Password found: " $i$j$k$l
+        echo "Total attempts: $intentos"
+        echo "Time taken: $tiempo seconds, $(($tiempo / 60)) minutes"
         exit
     fi
 done
 done
 done
+done
+
+fin=$(date +%s)
+tiempo=$((fin - inicio))
+
+echo "No se encontró la contraseña"
+echo "Intentos totales: $intentos"
+echo "Tiempo total: ${tiempo} segundos, ~ $(($tiempo / 60)) minutos"
